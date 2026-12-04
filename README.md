@@ -33,13 +33,11 @@ For an existing installation, follow the
 [persisted-data upgrade procedure](docs/OpenDXP-Persisted-Data-Upgrade.md)
 before rebuilding classes. Standalone installation and tests are documented below.
 
-# Demo
-
-Discover the full potential of CoreShop through our interactive demos. Read more about this [here](https://docs.coreshop.com/CoreShop/Getting_Started/Demo)
-
 ## Copyright and license
 
-Copyright: [CoreShop GmbH](https://www.coreshop.com)
+Original CoreShop project copyright: [CoreShop GmbH](https://www.coreshop.com).
+This repository is an independently maintained OpenDXP fork of CoreShop 4.1.10.
+
 For licensing details please visit [LICENSE.md](LICENSE.md)
 
 ## Standalone development and tests
