@@ -41,8 +41,9 @@ for the two touched files — PASS.
 - Complete conflict preflight, new-only no-op, partial-DDL retry, stale view
   repair, indirect and joined views, original aliases/literals and security
   context, creation charset/collation including a non-ASCII `café` regression.
-- Column-specific legacy grants cause a stop before mutation; the isolated
-  fixture creates and removes its own grant-test account.
+- At the time of this verification, the migration stopped on column-specific
+  legacy grants. The migration and test fixtures have since dropped the grant
+  audit and its required access to the system grant table.
 - Actual customized OpenDXP definitions and custom layout: fields, panels,
   inheritance, variants, interfaces, parent class, extra DB column and custom
   view retained without invoking full schema synchronization.

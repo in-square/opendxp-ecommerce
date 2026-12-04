@@ -137,7 +137,6 @@ final class AdjustmentSchemaMigration
             }
         }
         if ($plan['changed']) {
-            $this->assertNoLegacyColumnGrants([...array_keys($plan['tables']), ...array_keys($plan['views'])]);
             $session = $this->connection->fetchAssociative('SELECT @@session.character_set_client AS charset, @@session.collation_connection AS collation');
             foreach ($plan['views'] as $view) {
                 $encoded = $this->encodeViewSql($view['after'], $view['characterSetClient']);
@@ -176,25 +175,6 @@ final class AdjustmentSchemaMigration
         }
 
         return $encoded;
-    }
-
-    /** @param list<string> $tables */
-    private function assertNoLegacyColumnGrants(array $tables): void
-    {
-        $tableParameters = implode(', ', array_fill(0, count($tables), '?'));
-        $columnParameters = implode(', ', array_fill(0, count(AdjustmentFieldNames::MAP), '?'));
-
-        try {
-            $found = $this->connection->fetchOne(
-                'SELECT 1 FROM mysql.columns_priv WHERE Db = ? AND Table_name IN (' . $tableParameters . ') AND Column_name IN (' . $columnParameters . ') LIMIT 1',
-                [$this->connection->getDatabase(), ...$tables, ...array_keys(AdjustmentFieldNames::MAP)],
-            );
-        } catch (\Doctrine\DBAL\Exception $exception) {
-            throw new \RuntimeException('Cannot audit column-specific grants before adjustment migration. Run with an authorized DBA account or grant the migration account SELECT on mysql.columns_priv; no schema changes have been executed.', 0, $exception);
-        }
-        if (false !== $found) {
-            throw new \RuntimeException('Column-specific grants reference legacy adjustment fields. Have the DBA back up and explicitly map these grants before migrating; privileges will not be silently widened or discarded.');
-        }
     }
 
     /** @param array{tables: array<string, array>, views: array<string, array>, fingerprints?: array<string, string>} $plan */

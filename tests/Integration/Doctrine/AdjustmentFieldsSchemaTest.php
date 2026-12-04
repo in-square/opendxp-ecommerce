@@ -223,35 +223,6 @@ final class AdjustmentFieldsSchemaTest extends TestCase
         $migration->verify($plan);
     }
 
-    public function testColumnSpecificGrantsStopBeforeAnySchemaChange(): void
-    {
-        $dsn = getenv('CORESHOP_GRANT_TEST_DSN');
-        if (!$dsn) {
-            self::markTestSkipped('Requires the dedicated disposable grant-test DBA connection.');
-        }
-        $admin = DriverManager::getConnection(['url' => $dsn]);
-        self::assertSame('coreshop_migration_test', $admin->getDatabase());
-        $user = 'adjustment_grant_' . bin2hex(random_bytes(6));
-        $account = $admin->quote($user) . "@'%'";
-        $admin->executeStatement('CREATE USER ' . $account);
-
-        try {
-            $admin->executeStatement('GRANT SELECT (pimcoreAdjustmentTotalNet) ON coreshop_migration_test.object_query_adjustment_custom_order TO ' . $account);
-            $before = $this->rows();
-
-            try {
-                (new AdjustmentSchemaMigration($this->connection))->plan(self::IDS);
-                self::fail('Column grants must stop migration before changes.');
-            } catch (\RuntimeException $exception) {
-                self::assertStringContainsString('Column-specific grants reference legacy adjustment fields', $exception->getMessage());
-            }
-            self::assertSame($before, $this->rows());
-        } finally {
-            $admin->executeStatement('DROP USER ' . $account);
-            $admin->close();
-        }
-    }
-
     /** @return array<string, array> */
     private function rows(): array
     {

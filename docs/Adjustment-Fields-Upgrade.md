@@ -37,10 +37,9 @@ names, IDs and physical table names are resolved from that installation.
    views with their existing definer. Existing definitions, generated PHP files
    and custom layouts must be writable. The project `var/migrations` directory
    must be private and outside the web root.
-   For a changed schema, the migration account also needs `SELECT` on
-   `mysql.columns_priv` to audit column-specific privileges for all users. A DBA
-   may run the migration with an authorized account instead. No access to password
-   tables or global write privileges is required.
+   If the installation uses column-specific grants on the fields being renamed,
+   have the DBA review them before the upgrade and apply the corresponding
+   grants to the new names during maintenance.
 
 ## Run through Doctrine
 
@@ -111,10 +110,6 @@ process cannot be replaced in that process.
 - SQL which cannot be unambiguously rewritten stops before DDL. Reused aliases
   across different scopes in an affected view require project-specific handling.
   Text literals and project output aliases are never globally replaced.
-- Column-specific grants referring to old field names stop preflight. A DBA must
-  back up these grants and arrange their explicit removal/remapping and restoration
-  for the new names during maintenance. Table/view-wide privileges are retained;
-  the migration never widens privileges to work around a failed column grant.
 - Metadata inspection uses bounded pages. The supported affected-view graph is
   limited to 100 views, affected custom layouts to 100, native in-memory configured
   layout definitions to 1000, and columns to fewer than 4096 per table. Larger
