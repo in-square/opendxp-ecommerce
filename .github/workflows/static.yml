@@ -75,15 +75,17 @@ jobs:
     - name: Validate composer.json and composer.lock
       run: composer validate
 
-    - name: Get composer cache directory
+    - name: Get Composer cache parameters
       id: composer-cache
-      run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+      run: |
+        echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+        echo "key=${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}" >> "$GITHUB_OUTPUT"
 
     - name: Cache composer dependencies
       uses: actions/cache@v4
       with:
         path: ${{ steps.composer-cache.outputs.dir }}
-        key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}
+        key: ${{ steps.composer-cache.outputs.key }}
         restore-keys: ${{ runner.os }}-composer-
 
     - name: jms/serializer-bundle
