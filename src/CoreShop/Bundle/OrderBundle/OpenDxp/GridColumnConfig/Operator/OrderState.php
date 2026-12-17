@@ -33,7 +33,7 @@ class OrderState extends AbstractOperator
         $context = null,
     ) {
         parent::__construct($config, $context);
-        $this->highlightLabel = $config->highlightLabel;
+        $this->highlightLabel = $config->highlightLabel ?? false;
     }
 
     public function getLabeledValue(array|ElementInterface $element): ResultContainer|\stdClass|null
